@@ -12,7 +12,10 @@ import {
   ChevronRight,
   Info,
   ShieldCheck,
-  Target
+  Target,
+  Zap,
+  ArrowRight,
+  ClipboardCheck
 } from "lucide-react"
 import { aiPrintOptimizationRecommendations, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
@@ -38,6 +41,7 @@ export default function PredictPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+    setPrediction(null)
     try {
       const result = await aiPrintOptimizationRecommendations(formData)
       setPrediction(result)
@@ -58,91 +62,91 @@ export default function PredictPage() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#020203]">
+      <div className="fixed inset-0 noise-bg z-50 pointer-events-none" />
       <Sidebar />
-      <main className="flex-1 overflow-y-auto p-6 md:p-10">
-        <div className="max-w-6xl mx-auto space-y-10">
-          <header className="flex flex-col gap-2">
+      <main className="flex-1 overflow-y-auto p-6 md:p-10 relative">
+        <div className="absolute top-0 left-1/4 w-[1000px] h-[600px] bg-primary/5 blur-[180px] pointer-events-none -z-10" />
+        
+        <div className="max-w-7xl mx-auto space-y-12">
+          <header className="flex flex-col gap-3">
             <motion.div 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2 text-primary text-[10px] font-bold uppercase tracking-[0.2em]"
+              className="flex items-center gap-3 text-primary text-[10px] font-black uppercase tracking-[0.4em]"
             >
-              <Activity className="h-3 w-3" />
-              Inference Engine
+              <div className="h-px w-8 bg-primary/30" />
+              Inference Engine v2.4
             </motion.div>
             <motion.h1 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="font-headline text-4xl font-black text-white tracking-tight flex items-center gap-3"
+              className="font-headline text-5xl font-black text-white tracking-tighter"
             >
-              Optimization Matrix
+              Predictor Matrix
             </motion.h1>
-            <p className="text-muted-foreground text-sm font-medium">Connect environmental and hardware telemetry to calculate corrective vectors.</p>
           </header>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-10">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-12 items-start">
             {/* Form Section */}
             <motion.div 
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
-              className="glass-card rounded-[2.5rem] p-8"
+              className="glass-card rounded-[3rem] p-10 premium-border"
             >
-              <form onSubmit={handleSubmit} className="space-y-8">
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                      Hardware Profile <Info className="h-3 w-3 opacity-50" />
+              <form onSubmit={handleSubmit} className="space-y-10">
+                <div className="grid grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] flex items-center gap-2">
+                      Hardware ID <Info className="h-3 w-3 opacity-30" />
                     </label>
                     <input 
-                      className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white transition-all"
+                      className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 text-white transition-all font-medium"
                       value={formData.printerModel}
                       onChange={(e) => setFormData({...formData, printerModel: e.target.value})}
                     />
                   </div>
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Material Substrate</label>
+                  <div className="space-y-4">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Material Substrate</label>
                     <select 
-                      className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white transition-all appearance-none"
+                      className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 text-white transition-all appearance-none font-medium cursor-pointer"
                       value={formData.materialType}
                       onChange={(e) => setFormData({...formData, materialType: e.target.value})}
                     >
-                      <option value="PLA">PLA</option>
-                      <option value="PETG">PETG</option>
-                      <option value="ABS">ABS</option>
-                      <option value="ASA">ASA</option>
-                      <option value="TPU">TPU</option>
+                      {['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'Carbon Fiber'].map(m => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Nozzle Matrix (°C)</label>
+                <div className="grid grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Target Temp (°C)</label>
                     <input 
                       type="number"
-                      className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white transition-all"
+                      className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 text-white transition-all font-medium"
                       value={formData.currentTemperature}
                       onChange={(e) => setFormData({...formData, currentTemperature: parseInt(e.target.value)})}
                     />
                   </div>
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Flow Velocity (mm/s)</label>
+                  <div className="space-y-4">
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Flow Velocity (mm/s)</label>
                     <input 
                       type="number"
-                      className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white transition-all"
+                      className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 text-white transition-all font-medium"
                       value={formData.currentSpeed}
                       onChange={(e) => setFormData({...formData, currentSpeed: parseInt(e.target.value)})}
                     />
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Anomaly Description</label>
+                <div className="space-y-4">
+                  <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Contextual Analysis</label>
                   <textarea 
-                    className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-white min-h-[120px] transition-all resize-none"
-                    placeholder="Provide telemetry context or observed behavioral patterns..."
+                    className="w-full bg-white/[0.02] border border-white/[0.08] rounded-3xl p-6 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 text-white min-h-[160px] transition-all resize-none font-medium leading-relaxed"
+                    placeholder="Describe failure patterns, environmental factors, or observed hardware behavior..."
                     value={formData.failureDescription}
                     onChange={(e) => setFormData({...formData, failureDescription: e.target.value})}
                   />
@@ -151,14 +155,14 @@ export default function PredictPage() {
                 <button 
                   disabled={loading}
                   type="submit" 
-                  className="w-full py-5 bg-primary text-white rounded-2xl font-black violet-glow hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-sm uppercase tracking-widest"
+                  className="w-full py-6 bg-primary text-white rounded-2xl font-black shadow-2xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-4 disabled:opacity-50 text-[12px] uppercase tracking-[0.4em] violet-glow"
                 >
                   {loading ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-6 w-6 animate-spin" />
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      Synthesize Adjustments
+                      <Zap className="h-4 w-4" />
+                      Synthesize Corrections
                     </>
                   )}
                 </button>
@@ -166,7 +170,7 @@ export default function PredictPage() {
             </motion.div>
 
             {/* Results Section */}
-            <div className="space-y-6">
+            <div className="min-h-[600px]">
               <AnimatePresence mode="wait">
                 {!prediction && !loading && (
                   <motion.div 
@@ -174,13 +178,13 @@ export default function PredictPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="h-full flex flex-col items-center justify-center text-center p-12 glass-card rounded-[2.5rem] border-dashed border-white/5"
+                    className="h-full flex flex-col items-center justify-center text-center p-16 glass-card rounded-[3rem] border-dashed border-white/5 bg-transparent"
                   >
-                    <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-center mb-6">
-                      <BrainCircuit className="h-8 w-8 text-muted-foreground" />
+                    <div className="h-20 w-20 bg-white/[0.02] border border-white/[0.05] rounded-[2rem] flex items-center justify-center mb-8 shadow-inner">
+                      <BrainCircuit className="h-10 w-10 text-muted-foreground/40" />
                     </div>
-                    <p className="text-xl font-bold text-white mb-2">Matrix Inactive</p>
-                    <p className="text-sm text-muted-foreground font-medium max-w-[280px]">Run the engine to generate optimized corrective parameters.</p>
+                    <h3 className="text-2xl font-black text-white mb-3">Model Idle</h3>
+                    <p className="text-sm text-muted-foreground font-medium max-w-[320px] leading-relaxed">Input telemetry and environmental vectors to initialize the inference engine.</p>
                   </motion.div>
                 )}
 
@@ -190,70 +194,73 @@ export default function PredictPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="h-full flex flex-col items-center justify-center text-center p-12 glass-card rounded-[2.5rem] border-dashed border-white/5"
+                    className="h-full flex flex-col items-center justify-center text-center p-16 glass-card rounded-[3rem]"
                   >
-                    <div className="relative mb-8">
-                      <Loader2 className="h-16 w-16 text-primary animate-spin" />
-                      <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
+                    <div className="relative mb-12">
+                      <div className="absolute inset-0 bg-primary/30 blur-[60px] rounded-full animate-pulse" />
+                      <Loader2 className="h-20 w-20 text-primary animate-spin relative z-10" />
                     </div>
-                    <p className="text-xl font-bold text-white mb-2">Analyzing Vectors</p>
-                    <p className="text-sm text-muted-foreground font-medium">Cross-referencing 500k+ historical datasets...</p>
+                    <h3 className="text-2xl font-black text-white mb-3">Analyzing Vectors</h3>
+                    <p className="text-sm text-muted-foreground font-medium tracking-wide">Cross-referencing 1.2M historical production datasets...</p>
                   </motion.div>
                 )}
 
                 {prediction && (
                   <motion.div 
                     key="results"
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 40 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="space-y-6"
+                    className="space-y-8"
                   >
-                    <div className="glass-card rounded-[2.5rem] p-8 border-primary/20 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl rounded-full" />
+                    <div className="glass-card rounded-[3rem] p-10 premium-border relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2" />
                       
-                      <div className="flex items-center justify-between mb-8">
-                        <div className="flex items-center gap-2 text-primary">
-                          <Target className="h-4 w-4" />
-                          <h3 className="font-bold uppercase tracking-[0.2em] text-[10px]">Correction Matrix</h3>
+                      <div className="flex items-center justify-between mb-12">
+                        <div className="flex items-center gap-3">
+                          <Target className="h-5 w-5 text-primary" />
+                          <h3 className="font-black uppercase tracking-[0.4em] text-[10px] text-primary">Correction Report</h3>
                         </div>
-                        <div className="flex items-center gap-2 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-                          <ShieldCheck className="h-3 w-3 text-emerald-500" />
-                          <span className="text-[10px] font-bold text-emerald-500">{(prediction.analysis.confidenceScore * 100).toFixed(1)}% Confidence</span>
+                        <div className="flex items-center gap-2.5 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/20">
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                          <span className="text-[11px] font-black text-emerald-500 uppercase tracking-widest">{(prediction.analysis.confidenceScore * 100).toFixed(1)}% Conf.</span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-2 gap-5">
                         {[
-                          { label: 'Target Temp', val: prediction.recommendedSettings.nozzleTemperature, unit: '°C' },
-                          { label: 'Bed Offset', val: prediction.recommendedSettings.bedTemperature, unit: '°C' },
-                          { label: 'Flow Velocity', val: prediction.recommendedSettings.printSpeed, unit: 'mm/s' },
-                          { label: 'Retraction', val: prediction.recommendedSettings.retractionDistance, unit: 'mm' }
+                          { label: 'Target Temp', val: prediction.recommendedSettings.nozzleTemperature, unit: '°C', icon: Zap },
+                          { label: 'Bed Offset', val: prediction.recommendedSettings.bedTemperature, unit: '°C', icon: Activity },
+                          { label: 'Flow Vel.', val: prediction.recommendedSettings.printSpeed, unit: 'mm/s', icon: Target },
+                          { label: 'Retraction', val: prediction.recommendedSettings.retractionDistance, unit: 'mm', icon: Settings2 }
                         ].map((item, idx) => (
                           <motion.div 
-                            initial={{ opacity: 0, y: 10 }}
+                            initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.1 * idx }}
                             key={item.label} 
-                            className="bg-white/[0.03] rounded-2xl p-5 border border-white/[0.05] group hover:bg-white/[0.06] transition-all"
+                            className="bg-white/[0.02] rounded-[1.5rem] p-6 border border-white/[0.05] group hover:bg-white/[0.04] transition-all"
                           >
-                            <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-2">{item.label}</p>
-                            <p className="text-2xl font-headline font-black text-white tracking-tighter group-hover:text-primary transition-colors">
-                              {item.val}<span className="text-sm text-muted-foreground ml-1">{item.unit}</span>
+                            <p className="text-[9px] text-muted-foreground uppercase font-black tracking-[0.25em] mb-3 flex items-center gap-2">
+                              <item.icon className="h-3 w-3 opacity-30" />
+                              {item.label}
+                            </p>
+                            <p className="text-3xl font-headline font-black text-white tracking-tighter group-hover:text-primary transition-colors">
+                              {item.val}<span className="text-[14px] text-muted-foreground ml-1.5 font-bold">{item.unit}</span>
                             </p>
                           </motion.div>
                         ))}
                       </div>
 
-                      <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-between">
-                        <div>
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1">Classification</p>
-                          <p className="text-sm font-bold text-white">{prediction.analysis.failureClassification}</p>
+                      <div className="mt-10 pt-10 border-t border-white/5 flex items-center justify-between">
+                        <div className="space-y-1.5">
+                          <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Classification</p>
+                          <p className="text-[14px] font-black text-white">{prediction.analysis.failureClassification}</p>
                         </div>
-                        <div className="text-right">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1">Risk Vector</p>
+                        <div className="text-right space-y-2">
+                          <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Risk Level</p>
                           <span className={cn(
-                            "text-[10px] font-black uppercase px-2 py-0.5 rounded",
-                            prediction.analysis.riskLevel === 'High' ? "bg-rose-500/20 text-rose-500" : "bg-sky-500/20 text-sky-500"
+                            "text-[10px] font-black uppercase px-3 py-1 rounded-lg tracking-widest",
+                            prediction.analysis.riskLevel === 'High' ? "bg-rose-500/10 text-rose-500 border border-rose-500/20" : "bg-sky-500/10 text-sky-500 border border-sky-500/20"
                           )}>
                             {prediction.analysis.riskLevel}
                           </span>
@@ -261,18 +268,18 @@ export default function PredictPage() {
                       </div>
                     </div>
 
-                    <div className="glass-card rounded-[2.5rem] p-8">
-                      <div className="flex items-center gap-2 text-muted-foreground mb-4">
-                        <Activity className="h-4 w-4" />
-                        <h3 className="font-bold uppercase tracking-[0.2em] text-[10px]">Synthetic Reasoning</h3>
+                    <div className="glass-card rounded-[2.5rem] p-10 relative">
+                      <div className="flex items-center gap-3 text-muted-foreground mb-6">
+                        <ClipboardCheck className="h-5 w-5 text-primary/50" />
+                        <h3 className="font-black uppercase tracking-[0.4em] text-[10px]">Synthetic Reasoning</h3>
                       </div>
-                      <p className="text-sm leading-relaxed text-slate-300 font-medium italic border-l-2 border-primary/30 pl-6 py-2">
+                      <p className="text-sm leading-relaxed text-slate-300 font-medium italic border-l-3 border-primary/40 pl-8 py-3 bg-white/[0.01] rounded-r-2xl">
                         "{prediction.reasoning}"
                       </p>
                     </div>
 
-                    <button className="w-full py-4 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground hover:text-white transition-colors flex items-center justify-center gap-2 group">
-                      Export Parameters <ChevronRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                    <button className="w-full py-6 text-[11px] font-black uppercase tracking-[0.5em] text-muted-foreground hover:text-white transition-all flex items-center justify-center gap-4 group hover:bg-white/[0.02] rounded-2xl">
+                      Export Parameters <ArrowRight className="h-4 w-4 group-hover:translate-x-2 transition-transform" />
                     </button>
                   </motion.div>
                 )}

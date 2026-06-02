@@ -12,7 +12,9 @@ import {
   Sparkles,
   Zap,
   Activity,
-  ArrowUpRight
+  ArrowUpRight,
+  Cpu,
+  RefreshCw
 } from "lucide-react"
 import { 
   AreaChart, 
@@ -37,31 +39,33 @@ const data = [
 export default function DashboardPage() {
   return (
     <div className="flex h-screen overflow-hidden bg-[#020203]">
+      <div className="fixed inset-0 noise-bg z-50 pointer-events-none" />
       <Sidebar />
       <main className="flex-1 overflow-y-auto subtle-scroll relative">
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 blur-[120px] pointer-events-none -z-10" />
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/10 blur-[150px] pointer-events-none -z-10" />
+        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-indigo-500/5 blur-[120px] pointer-events-none -z-10" />
         
-        <div className="max-w-[1400px] mx-auto p-10 space-y-12">
+        <div className="max-w-[1600px] mx-auto p-6 md:p-10 space-y-12">
           <header className="flex items-end justify-between">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-primary text-[10px] font-bold uppercase tracking-widest">
-                <Activity className="h-3 w-3" />
-                Fleet Control v2.4
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-primary text-[10px] font-bold uppercase tracking-[0.25em]">
+                <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                Live Fleet Sync
               </div>
-              <h1 className="font-headline text-4xl font-bold text-white tracking-tight">Overview</h1>
+              <h1 className="font-headline text-5xl font-black text-white tracking-tighter">Command</h1>
             </div>
             
-            <div className="flex items-center gap-4 glass-card px-4 py-2 rounded-xl">
-              <div className="flex -space-x-2">
+            <div className="flex items-center gap-4 glass-card px-5 py-3 rounded-2xl">
+              <div className="flex -space-x-3">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="h-8 w-8 rounded-full border border-background overflow-hidden">
-                    <img src={`https://picsum.photos/seed/${i + 20}/32/32`} alt="avatar" />
+                  <div key={i} className="h-9 w-9 rounded-full border-2 border-[#020203] overflow-hidden grayscale hover:grayscale-0 transition-all cursor-pointer">
+                    <img src={`https://picsum.photos/seed/${i + 40}/36/36`} alt="avatar" />
                   </div>
                 ))}
               </div>
-              <div className="text-left border-l border-white/10 pl-4">
-                <p className="text-[11px] font-bold text-white leading-none">Fleet Active</p>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-wider mt-1">12 systems online</p>
+              <div className="text-left border-l border-white/10 pl-5">
+                <p className="text-[12px] font-black text-white leading-none">Fleet Active</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1.5">14 nodes broadcasting</p>
               </div>
             </div>
           </header>
@@ -69,74 +73,77 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <StatCard 
               index={0}
-              title="Fleet Health" 
-              value="99.8%" 
-              description="Real-time stability aggregate"
+              title="Global Health" 
+              value="99.9%" 
+              description="Aggregate telemetry stability"
               icon={Zap}
-              trend={{ value: "+0.2%", positive: true }}
+              trend={{ value: "+0.1%", positive: true }}
             />
             <StatCard 
               index={1}
               title="Active Nodes" 
-              value="14/14" 
-              description="Telemetry broadcasting stable"
+              value="14" 
+              description="Live hardware streaming"
               icon={Printer}
             />
             <StatCard 
               index={2}
-              title="Yield Recovery" 
-              value="12.4kg" 
+              title="Yield Saved" 
+              value="18.5kg" 
               description="Prevented material waste"
               icon={Layers}
-              trend={{ value: "+8%", positive: true }}
+              trend={{ value: "+12%", positive: true }}
             />
             <StatCard 
               index={3}
-              title="System Alerts" 
+              title="Anomaly Alerts" 
               value="0" 
-              description="No integrity breaches detected"
+              description="Zero critical events detected"
               icon={AlertTriangle}
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="lg:col-span-8 glass-card rounded-[2rem] p-10 flex flex-col premium-border"
+              transition={{ delay: 0.4, type: "spring", damping: 20 }}
+              className="lg:col-span-8 glass-card rounded-[2.5rem] p-10 flex flex-col premium-border overflow-hidden"
             >
-              <div className="flex items-center justify-between mb-12">
-                <div>
-                  <h3 className="text-2xl font-bold text-white tracking-tight">Predictive Failure Risk</h3>
-                  <p className="text-[13px] text-muted-foreground mt-1">Cross-fleet aggregate predictive telemetry</p>
+              <div className="flex items-center justify-between mb-16">
+                <div className="space-y-1">
+                  <h3 className="text-2xl font-black text-white tracking-tight">Failure Risk Matrix</h3>
+                  <p className="text-[14px] text-muted-foreground font-medium">Predictive cross-fleet aggregate telemetry</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 p-1 bg-white/[0.03] border border-white/[0.05] rounded-xl">
                   {['24H', '7D', '30D'].map((p) => (
-                    <button key={p} className="px-3 py-1.5 rounded-lg text-[10px] font-bold text-muted-foreground border border-white/5 hover:bg-white/5 transition-all">
+                    <button key={p} className={cn(
+                      "px-4 py-2 rounded-lg text-[10px] font-black tracking-widest transition-all",
+                      p === '24H' ? "bg-white/[0.08] text-white" : "text-muted-foreground hover:text-white"
+                    )}>
                       {p}
                     </button>
                   ))}
                 </div>
               </div>
               
-              <div className="h-[380px] w-full">
+              <div className="h-[400px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data}>
                     <defs>
                       <linearGradient id="colorRisk" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.2}/>
+                        <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.4}/>
                         <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ffffff03" />
+                    <CartesianGrid strokeDasharray="10 10" vertical={false} stroke="#ffffff05" />
                     <XAxis 
                       dataKey="name" 
                       stroke="#4b5563" 
                       fontSize={11} 
                       tickLine={false} 
                       axisLine={false} 
-                      dy={10}
+                      dy={15}
                     />
                     <YAxis 
                       stroke="#4b5563" 
@@ -146,59 +153,74 @@ export default function DashboardPage() {
                       tickFormatter={(v) => `${v}%`}
                     />
                     <Tooltip 
+                      cursor={{ stroke: '#8B5CF6', strokeWidth: 1, strokeDasharray: '4 4' }}
                       contentStyle={{ 
                         backgroundColor: '#0A0A0B', 
                         border: '1px solid rgba(255,255,255,0.1)', 
-                        borderRadius: '12px'
+                        borderRadius: '16px',
+                        boxShadow: '0 20px 40px rgba(0,0,0,0.5)'
                       }}
                     />
                     <Area 
                       type="monotone" 
                       dataKey="risk" 
                       stroke="#8B5CF6" 
-                      strokeWidth={3}
+                      strokeWidth={4}
                       fillOpacity={1} 
                       fill="url(#colorRisk)" 
+                      animationDuration={2000}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </motion.div>
 
-            <div className="lg:col-span-4 space-y-6">
+            <div className="lg:col-span-4 space-y-8">
               <motion.div 
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, x: 30 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5 }}
-                className="glass-card rounded-[2rem] p-8 flex flex-col premium-border h-full"
+                transition={{ delay: 0.5, type: "spring", damping: 20 }}
+                className="glass-card rounded-[2.5rem] p-8 flex flex-col premium-border h-full relative overflow-hidden"
               >
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-xl font-bold text-white tracking-tight">Active Intelligence</h3>
+                <div className="absolute top-0 right-0 p-4">
                   <Sparkles className="h-4 w-4 text-primary" />
                 </div>
                 
-                <div className="space-y-4 flex-1">
+                <div className="mb-10">
+                  <h3 className="text-xl font-black text-white tracking-tight">Active Intelligence</h3>
+                  <p className="text-[11px] text-muted-foreground uppercase font-black tracking-widest mt-2">Streaming Analysis</p>
+                </div>
+                
+                <div className="space-y-5 flex-1 overflow-y-auto subtle-scroll pr-2">
                   {[
-                    { type: 'critical', msg: 'Layer shift vector: Node-04', time: '1m ago' },
-                    { type: 'warning', msg: 'Recalibration suggested', time: '45m ago' },
-                    { type: 'info', msg: 'Fleet sync complete', time: '3h ago' }
+                    { type: 'critical', msg: 'Layer shift vector detected', node: 'Node-04', time: '1m ago' },
+                    { type: 'warning', msg: 'Extrusion slip predicted', node: 'Node-12', time: '12m ago' },
+                    { type: 'info', msg: 'System calibration complete', node: 'Node-08', time: '1h ago' },
+                    { type: 'info', msg: 'Fleet firmware update staged', node: 'Core', time: '3h ago' }
                   ].map((item, idx) => (
-                    <div key={idx} className="flex gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.04] transition-all cursor-pointer group">
+                    <div key={idx} className="flex gap-4 p-5 rounded-[1.5rem] bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.05] hover:border-white/[0.08] transition-all cursor-pointer group">
                       <div className={cn(
-                        "mt-1.5 h-1.5 w-1.5 rounded-full shrink-0",
-                        item.type === 'critical' ? "bg-rose-500" : item.type === 'warning' ? "bg-amber-500" : "bg-sky-500"
+                        "mt-2 h-2 w-2 rounded-full shrink-0 shadow-lg",
+                        item.type === 'critical' ? "bg-rose-500 shadow-rose-500/50" : item.type === 'warning' ? "bg-amber-500 shadow-amber-500/50" : "bg-primary shadow-primary/50"
                       )} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-bold text-white mb-1 leading-tight">{item.msg}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">{item.time}</p>
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="text-[13px] font-black text-white leading-tight">{item.msg}</p>
+                          <ArrowUpRight className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all translate-y-1 group-hover:translate-y-0" />
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <p className="text-[10px] text-primary font-black uppercase tracking-widest">{item.node}</p>
+                          <div className="h-1 w-1 rounded-full bg-white/10" />
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">{item.time}</p>
+                        </div>
                       </div>
-                      <ArrowUpRight className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                   ))}
                 </div>
 
-                <button className="mt-8 w-full py-4 text-[11px] font-bold text-white bg-white/[0.05] rounded-xl border border-white/[0.05] hover:bg-white/[0.1] transition-all uppercase tracking-widest">
-                  View System Logs
+                <button className="mt-10 w-full py-5 text-[10px] font-black text-white bg-white/[0.04] rounded-2xl border border-white/[0.08] hover:bg-white/[0.08] transition-all uppercase tracking-[0.3em] flex items-center justify-center gap-3">
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Fleet Overview
                 </button>
               </motion.div>
             </div>
