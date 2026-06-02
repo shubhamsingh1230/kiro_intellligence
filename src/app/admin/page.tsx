@@ -3,6 +3,7 @@
 import { Sidebar } from "@/components/dashboard/Sidebar"
 import { StatCard } from "@/components/dashboard/StatCard"
 import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
 import { 
   Activity, 
   Database, 
