@@ -27,23 +27,26 @@ To publish this project for free using **Firebase App Hosting**:
 ### 1. Push to GitHub
 Ensure your code is committed and pushed to a GitHub repository.
 ```bash
+git init
 git add .
-git commit -m "Ready for deployment"
-git push origin main
+git commit -m "Initial commit"
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+git push -u origin main
 ```
 
 ### 2. Connect to Firebase
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
-2. Select your project.
-3. In the sidebar, click **Build** > **App Hosting**.
+2. Click **Add Project** and follow the prompts.
+3. In the left sidebar, click **Build** > **App Hosting**.
 4. Click **Get Started** and connect your GitHub account.
 5. Select your repository and the `main` branch.
 
 ### 3. Configure Environment Variables
-1. During the setup (or after in the App Hosting settings), you need to add your API Key.
-2. In the Firebase Console, go to **App Hosting** > **Settings** > **Environment Variables**.
-3. Add `GOOGLE_GENAI_API_KEY` with your Gemini API key.
-4. For security, Firebase will prompt you to create a "Secret" for this key.
+1. During the App Hosting setup (or after in the dashboard settings), add your API Key.
+2. Under **Environment Variables**, add:
+   - Key: `GOOGLE_GENAI_API_KEY`
+   - Value: `[Your Gemini API Key]`
+3. For security, Firebase will prompt you to create a "Secret" for this key. Select "Create Secret".
 
 ### 4. Rollout
 Firebase will automatically build and deploy your app. Once finished, you will receive a public `.web.app` or `.firebaseapp.com` URL.
