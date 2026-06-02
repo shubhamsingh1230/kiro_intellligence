@@ -20,52 +20,80 @@ KIRO is a premium, enterprise-grade 3D printing failure prediction and fleet opt
 - **Database:** Firebase Firestore
 - **Auth:** Firebase Authentication
 
+## 🚀 Beginner's Guide: How to Push to GitHub
+
+If you've never used GitHub before, follow these exact steps to get your code online:
+
+### 1. Create a GitHub Account
+Go to [GitHub.com](https://github.com/) and sign up for a free account.
+
+### 2. Create a New Repository
+1. Once logged in, click the **+** icon in the top right and select **New repository**.
+2. Give it a name (e.g., `kiro-print-intelligence`).
+3. Keep it **Public** (or Private if you prefer).
+4. **Do NOT** check "Initialize this repository with a README" (we already have one!).
+5. Click **Create repository**.
+
+### 3. Connect your code (In Firebase Studio Terminal)
+Open the terminal in this environment and run these commands one by one:
+
+```bash
+# Initialize the git folder
+git init
+
+# Add all your files to the "staging area"
+git add .
+
+# Create your first "save point" (commit)
+git commit -m "initial commit: kiro platform launch"
+
+# Rename your main branch to 'main'
+git branch -M main
+
+# Link your local code to your GitHub repo 
+# (Replace YOUR_USERNAME and YOUR_REPO_NAME with your actual details)
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+
+# Finally, push your code to the cloud!
+git push -u origin main
+```
+
 ## 💻 Local Development (VS Code)
 
-To view and edit this project on your local machine using VS Code:
+To view and edit this project on your local machine:
 
-### 1. Push to GitHub
-If you haven't already, push your code from the Firebase Studio environment to a GitHub repository.
-
-### 2. Clone the Repository
-Open your terminal or VS Code and run:
+### 1. Clone the Repository
+Open your terminal on your computer and run:
 ```bash
 git clone https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
 cd YOUR_REPO_NAME
 ```
 
-### 3. Install Dependencies
+### 2. Install Dependencies
 ```bash
 npm install
 ```
 
-### 4. Configure Environment
+### 3. Configure Environment
 Create a `.env.local` file in the root directory and add your API key:
 ```env
 GOOGLE_GENAI_API_KEY=your_gemini_api_key_here
 ```
 
-### 5. Start Development Server
+### 4. Start Development Server
 ```bash
 npm run dev
 ```
 Your app will be running at `http://localhost:3000`.
 
-## 🚀 Deployment Guide (Free Tier)
+## 🌐 Deployment Guide (Free Tier)
 
 To publish this project for free using **Firebase App Hosting**:
 
-### 1. Connect to Firebase
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
-2. Click **Add Project** and follow the prompts.
-3. In the left sidebar, click **Build** > **App Hosting**.
-4. Click **Get Started** and connect your GitHub account.
-
-### 2. Configure Environment Variables
-1. Under **Environment Variables** in the App Hosting dashboard, add:
-   - Key: `GOOGLE_GENAI_API_KEY`
-   - Value: `[Your Gemini API Key]`
-2. Select **"Create Secret"** for enhanced security.
+2. Create a Project and go to **Build > App Hosting**.
+3. Connect your GitHub account and select your repository.
+4. **Crucial:** Under "Environment Variables", add `GOOGLE_GENAI_API_KEY` as a **Secret**.
 
 ## 📄 License
 
