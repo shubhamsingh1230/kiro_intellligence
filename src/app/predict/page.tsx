@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Sidebar } from "@/components/dashboard/Sidebar"
 import { 
@@ -21,7 +21,7 @@ import {
   CheckCircle2,
   Globe
 } from "lucide-react"
-import { aiPrintOptimizationRecommendations, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
+import { aiPrintOptimizationRecommendations, checkAiStatus, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 
@@ -29,6 +29,7 @@ export default function PredictPage() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [prediction, setPrediction] = useState<AiPrintOptimizationRecommendationsOutput | null>(null)
+  const [isAiReady, setIsAiReady] = useState<boolean | null>(null)
 
   const [formData, setFormData] = useState({
     printerModel: "Bambu Lab X1C",
@@ -41,6 +42,15 @@ export default function PredictPage() {
     failureDescription: "The base of the print is curling up and the nozzle eventually knocks it off.",
     failurePatterns: ["warping"]
   })
+
+  // Proactive AI Status check on mount
+  useEffect(() => {
+    const initStatus = async () => {
+      const ready = await checkAiStatus();
+      setIsAiReady(ready);
+    };
+    initStatus();
+  }, []);
 
   const handleNumericChange = (field: string, value: string) => {
     const parsed = value === "" ? 0 : parseInt(value);
@@ -57,6 +67,9 @@ export default function PredictPage() {
     try {
       const result = await aiPrintOptimizationRecommendations(formData)
       setPrediction(result)
+      // Update local AI status based on real result
+      setIsAiReady(result.isLiveAi || false);
+      
       toast({
         title: result.isLiveAi ? "AI Inference Converged" : "Heuristic Synthesis Complete",
         description: result.isLiveAi ? "Deep reasoning model applied to hardware profile." : "Demo mode logic applied to parameters."
@@ -103,22 +116,22 @@ export default function PredictPage() {
             <div className="flex flex-col items-end gap-3">
                <div className={cn(
                   "flex items-center gap-3 px-6 py-2.5 rounded-2xl border text-[10px] font-black uppercase tracking-widest transition-all duration-500",
-                  prediction?.isLiveAi ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.1)]" : "bg-white/[0.03] border-white/10 text-muted-foreground"
+                  isAiReady === true ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.1)]" : "bg-white/[0.03] border-white/10 text-muted-foreground"
                )}>
                   <div className="flex items-center gap-2">
-                    {prediction?.isLiveAi ? (
+                    {isAiReady === true ? (
                       <Globe className="h-3 w-3 text-emerald-500 animate-pulse" />
                     ) : (
                       <Activity className="h-3 w-3 text-muted-foreground" />
                     )}
-                    <span>{prediction?.isLiveAi ? "Live Intelligence Active" : "Heuristic Logic (Demo)"}</span>
+                    <span>{isAiReady === true ? "Live Intelligence Active" : isAiReady === false ? "Heuristic Logic (Demo)" : "Checking Status..."}</span>
                   </div>
                   <div className="w-px h-3 bg-white/10" />
                   <span className="text-[9px] opacity-60">
-                    {prediction?.isLiveAi ? "Gemini 2.5 Flash" : "Standby"}
+                    {isAiReady === true ? "Gemini 2.5 Flash" : "Standby"}
                   </span>
                </div>
-               {!prediction?.isLiveAi && (
+               {isAiReady === false && (
                  <motion.p 
                    initial={{ opacity: 0 }}
                    animate={{ opacity: 1 }}

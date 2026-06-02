@@ -3,6 +3,7 @@
  * @fileOverview A high-fidelity Genkit flow for 3D printing failure analysis and optimization.
  *
  * - aiPrintOptimizationRecommendations - Handles the engineering-grade recommendation process.
+ * - checkAiStatus - Proactively checks for the presence of a valid API key.
  * - AiPrintOptimizationRecommendationsInput - Input type including printer and material telemetry.
  * - AiPrintOptimizationRecommendationsOutput - Output type with classification, confidence, and physical fixtures.
  */
@@ -48,8 +49,15 @@ const AiPrintOptimizationRecommendationsOutputSchema = z.object({
 });
 export type AiPrintOptimizationRecommendationsOutput = z.infer<typeof AiPrintOptimizationRecommendationsOutputSchema>;
 
+/**
+ * Checks if the server has a configured API key for AI operations.
+ */
+export async function checkAiStatus(): Promise<boolean> {
+  return !!(process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY);
+}
+
 export async function aiPrintOptimizationRecommendations(input: AiPrintOptimizationRecommendationsInput): Promise<AiPrintOptimizationRecommendationsOutput> {
-  const hasApiKey = !!(process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY);
+  const hasApiKey = await checkAiStatus();
 
   if (!hasApiKey) {
     // Enhanced Demo Heuristics for cases where API key is missing
