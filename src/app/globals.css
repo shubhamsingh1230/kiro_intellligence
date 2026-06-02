@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3%;
+    --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 4%;
+    --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 4%;
+    --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 262 83% 58%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 10% 10%;
+    --primary: 263.4 70% 50.4%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 10% 10%;
-    --muted-foreground: 240 5% 60%;
-    --accent: 262 83% 58%;
-    --accent-foreground: 0 0% 100%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 10% 12%;
-    --input: 240 10% 12%;
-    --ring: 262 83% 58%;
-    --radius: 1.25rem;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+    --radius: 0.75rem;
   }
 }
 
@@ -33,21 +33,17 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    background-image: 
-      radial-gradient(circle at 0% 0%, hsla(262, 83%, 58%, 0.1) 0%, transparent 40%),
-      radial-gradient(circle at 100% 100%, hsla(220, 83%, 58%, 0.05) 0%, transparent 40%),
-      radial-gradient(circle at 50% 50%, hsla(262, 83%, 58%, 0.02) 0%, transparent 60%);
-    background-attachment: fixed;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 .glass-card {
-  @apply bg-white/[0.02] backdrop-blur-3xl border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.5)];
-  transition: border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  @apply bg-white/[0.02] backdrop-blur-xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.4)];
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-card:hover {
-  @apply border-white/[0.15] bg-white/[0.04];
+  @apply border-white/[0.15] bg-white/[0.04] shadow-[0_12px_48px_rgba(0,0,0,0.5)];
 }
 
 .premium-border {
@@ -56,7 +52,7 @@
 
 .premium-border::before {
   content: "";
-  @apply absolute -inset-px rounded-[inherit] -z-10 bg-gradient-to-b from-white/20 to-transparent opacity-0 transition-opacity duration-500;
+  @apply absolute -inset-[1px] rounded-[inherit] -z-10 bg-gradient-to-b from-white/10 to-transparent opacity-0 transition-opacity duration-500;
 }
 
 .premium-border:hover::before {
@@ -68,7 +64,7 @@
 }
 
 .violet-glow {
-  box-shadow: 0 0 80px -20px hsla(262, 83%, 58%, 0.4);
+  box-shadow: 0 0 40px -10px hsla(263, 70%, 50%, 0.3);
 }
 
 .subtle-scroll::-webkit-scrollbar {

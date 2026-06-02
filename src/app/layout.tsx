@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'KIRO | AI-Powered 3D Printing Analytics',
-  description: 'Enterprise-grade 3D printing failure prediction and optimization.',
+  title: 'KIRO | Precision Engineering Intelligence',
+  description: 'Enterprise-grade 3D printing failure prediction and fleet optimization.',
 };
 
 export default function RootLayout({
@@ -17,9 +17,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased min-h-screen selection:bg-primary/30">
+      <body className="font-body antialiased min-h-screen selection:bg-primary/30 bg-[#020203]">
         {children}
         <Toaster />
       </body>
