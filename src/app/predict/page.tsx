@@ -19,7 +19,8 @@ import {
   Scaling,
   Wrench,
   CheckCircle2,
-  Globe
+  Globe,
+  AlertCircle
 } from "lucide-react"
 import { aiPrintOptimizationRecommendations, checkAiStatus, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
@@ -67,18 +68,27 @@ export default function PredictPage() {
     try {
       const result = await aiPrintOptimizationRecommendations(formData)
       setPrediction(result)
-      // Update local AI status based on real result
-      setIsAiReady(result.isLiveAi || false);
       
-      toast({
-        title: result.isLiveAi ? "AI Inference Converged" : "Heuristic Synthesis Complete",
-        description: result.isLiveAi ? "Deep reasoning model applied to hardware profile." : "Demo mode logic applied to parameters."
-      })
+      if (result.error) {
+        toast({
+          variant: "destructive",
+          title: "AI Engine Alert",
+          description: `Key detected but failed: ${result.error.substring(0, 100)}...`
+        })
+      } else {
+        toast({
+          title: result.isLiveAi ? "AI Inference Converged" : "Heuristic Synthesis Complete",
+          description: result.isLiveAi ? "Deep reasoning model applied to hardware profile." : "Demo mode logic applied to parameters."
+        })
+      }
+      
+      // Update local AI status based on real result capabilities
+      setIsAiReady(result.isLiveAi || false);
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Inference Error",
-        description: "Failed to establish connection with the AI engine."
+        title: "Connection Failed",
+        description: "The server action failed to initialize. Please check logs."
       })
     } finally {
       setLoading(false)
@@ -266,6 +276,13 @@ export default function PredictPage() {
                     animate={{ opacity: 1, x: 0 }}
                     className="space-y-8"
                   >
+                    {prediction.error && (
+                      <div className="bg-rose-500/10 border border-rose-500/20 rounded-2xl p-4 flex items-center gap-3">
+                        <AlertCircle className="h-4 w-4 text-rose-500" />
+                        <p className="text-[11px] font-bold text-rose-200">AI Key Invalid: Falling back to Heuristic Mode.</p>
+                      </div>
+                    )}
+                    
                     <div className="glass-card rounded-[3rem] p-10 premium-border relative overflow-hidden">
                       <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2" />
                       
