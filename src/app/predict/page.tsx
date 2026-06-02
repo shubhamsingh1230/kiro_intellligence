@@ -19,7 +19,8 @@ import {
   Box,
   Scaling,
   Wrench,
-  CheckCircle2
+  CheckCircle2,
+  AlertCircle
 } from "lucide-react"
 import { aiPrintOptimizationRecommendations, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
@@ -58,8 +59,8 @@ export default function PredictPage() {
       const result = await aiPrintOptimizationRecommendations(formData)
       setPrediction(result)
       toast({
-        title: "Model Convergence Successful",
-        description: "Optimized parameters have been calculated based on fleet history."
+        title: result.isLiveAi ? "AI Inference Converged" : "Heuristic Synthesis Complete",
+        description: result.isLiveAi ? "Deep reasoning model applied to hardware profile." : "Demo mode logic applied to parameters."
       })
     } catch (error) {
       toast({
@@ -80,23 +81,40 @@ export default function PredictPage() {
         <div className="absolute top-0 left-1/4 w-[1000px] h-[600px] bg-primary/5 blur-[180px] pointer-events-none -z-10" />
         
         <div className="max-w-7xl mx-auto space-y-12">
-          <header className="flex flex-col gap-3">
-            <motion.div 
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-3 text-primary text-[10px] font-black uppercase tracking-[0.4em]"
-            >
-              <div className="h-px w-8 bg-primary/30" />
-              Inference Engine v2.4
-            </motion.div>
-            <motion.h1 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="font-headline text-5xl font-black text-white tracking-tighter"
-            >
-              Predictor Matrix
-            </motion.h1>
+          <header className="flex items-center justify-between">
+            <div className="flex flex-col gap-3">
+              <motion.div 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-3 text-primary text-[10px] font-black uppercase tracking-[0.4em]"
+              >
+                <div className="h-px w-8 bg-primary/30" />
+                Inference Engine v2.4
+              </motion.div>
+              <motion.h1 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="font-headline text-5xl font-black text-white tracking-tighter"
+              >
+                Predictor Matrix
+              </motion.h1>
+            </div>
+
+            <div className="flex flex-col items-end gap-2">
+               <div className={cn(
+                  "flex items-center gap-2.5 px-4 py-2 rounded-full border text-[10px] font-black uppercase tracking-widest",
+                  prediction?.isLiveAi ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500" : "bg-amber-500/10 border-amber-500/20 text-amber-500"
+               )}>
+                  <div className={cn("h-1.5 w-1.5 rounded-full", prediction?.isLiveAi ? "bg-emerald-500" : "bg-amber-500 animate-pulse")} />
+                  {prediction?.isLiveAi ? "Live AI Active" : "Demo Heuristics"}
+               </div>
+               {!prediction?.isLiveAi && (
+                 <p className="text-[9px] text-muted-foreground font-medium max-w-[160px] text-right">
+                   Connect a Gemini API Key in .env for dynamic reasoning.
+                 </p>
+               )}
+            </div>
           </header>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-12 items-start">
