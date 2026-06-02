@@ -60,7 +60,7 @@
 }
 
 .premium-border {
-  @apply relative before:absolute before:inset-0 before:rounded-[inherit] before:padding-[1px] before:bg-gradient-to-b before:from-white/10 before:to-transparent before:-z-10;
+  @apply relative before:absolute before:inset-0 before:rounded-[inherit] before:p-[1px] before:bg-gradient-to-b before:from-white/10 before:to-transparent before:-z-10 before:content-[''];
 }
 
 .violet-glow {
