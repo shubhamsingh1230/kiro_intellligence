@@ -4,7 +4,7 @@
  *
  * - aiPrintOptimizationRecommendations - Handles the engineering-grade recommendation process.
  * - AiPrintOptimizationRecommendationsInput - Input type including printer and material telemetry.
- * - AiPrintOptimizationRecommendationsOutput - Output type with classification, confidence, and weights.
+ * - AiPrintOptimizationRecommendationsOutput - Output type with classification, confidence, and physical fixtures.
  */
 
 import {ai} from '@/ai/genkit';
@@ -41,6 +41,7 @@ const AiPrintOptimizationRecommendationsOutputSchema = z.object({
       mechanical: z.number().describe('Mechanical/Kinematic risk (0-100)'),
       structural: z.number().describe('Inter-layer structural risk (0-100)'),
     }).describe('Decomposed risk vectors for deeper engineering analysis.'),
+    suggestedFixtures: z.array(z.string()).describe('Specific physical/mechanical adjustments recommended (e.g., "Apply PEI adhesive", "Tighten Y-axis belt").'),
   }).describe('Deep analytical insights from the inference engine.'),
   reasoning: z.string().describe('An engineering-first explanation based on polymer science and kinematics.'),
 });
@@ -74,7 +75,10 @@ export async function aiPrintOptimizationRecommendations(input: AiPrintOptimizat
           thermal: isThermalIssue ? 85 : 20,
           mechanical: isExtrusionIssue ? 70 : 15,
           structural: (isThermalIssue || isExtrusionIssue) ? 60 : 10
-        }
+        },
+        suggestedFixtures: isThermalIssue 
+          ? ["Apply PEI Surface Adhesive", "Enable Enclosure Heater", "Check Bed Leveling Mesh"] 
+          : ["Cold Pull Nozzle Cleaning", "Adjust Extruder Tensioner", "Dry Filament at 55°C for 4h"]
       },
       reasoning: "DEMO MODE: Heuristic inference suggests a " + (isThermalIssue ? "thermal" : "flow") + " mismatch for " + input.materialType + ". The model identifies a critical delta between glass transition temperature and current bed emissivity."
     };
@@ -110,7 +114,8 @@ Analyze the following print telemetry for the {{{materialType}}} material on a {
 3. Calculate a confidence score based on the clarity of the symptoms and known material constants.
 4. Assign importance weights (0 to 1) to the input parameters that most heavily influenced this diagnosis.
 5. Decompose the risk into Thermal, Mechanical, and Structural factors (0-100).
-6. Provide a detailed, technical explanation of the polymer behavior causing this issue.`,
+6. Provide a list of physical "fixtures" or mechanical actions the operator should take (e.g., "Tighten X-belt", "Clean PEI plate with IPA", "Check V-roller tension").
+7. Provide a detailed, technical explanation of the polymer behavior causing this issue.`,
 });
 
 const aiPrintOptimizationRecommendationsFlow = ai.defineFlow(

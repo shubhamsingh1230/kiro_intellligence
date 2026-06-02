@@ -17,7 +17,9 @@ import {
   Dna,
   Thermometer,
   Box,
-  Scaling
+  Scaling,
+  Wrench,
+  CheckCircle2
 } from "lucide-react"
 import { aiPrintOptimizationRecommendations, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
@@ -254,6 +256,30 @@ export default function PredictPage() {
                             </p>
                           </div>
                         ))}
+                      </div>
+
+                      {/* Physical Suggested Fixtures Section */}
+                      <div className="bg-primary/5 border border-primary/20 rounded-3xl p-8 mb-8 space-y-6">
+                        <div className="flex items-center gap-3">
+                          <Wrench className="h-4 w-4 text-primary" />
+                          <h4 className="text-[10px] font-black text-primary uppercase tracking-widest">Suggested Mechanical Fixtures</h4>
+                        </div>
+                        <div className="space-y-3">
+                          {prediction.analysis.suggestedFixtures?.map((fixture, i) => (
+                            <motion.div 
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: 0.1 * i }}
+                              key={fixture} 
+                              className="flex items-center gap-4 group"
+                            >
+                              <div className="h-6 w-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
+                              </div>
+                              <span className="text-[13px] font-medium text-slate-200 group-hover:text-white transition-colors">{fixture}</span>
+                            </motion.div>
+                          ))}
+                        </div>
                       </div>
 
                       <div className="space-y-6 bg-white/[0.02] border border-white/5 rounded-3xl p-8 mb-8">
