@@ -5,17 +5,19 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Sidebar } from "@/components/dashboard/Sidebar"
 import { 
   BrainCircuit, 
-  Sparkles, 
   Settings2, 
   Activity,
   Loader2,
-  ChevronRight,
   Info,
   ShieldCheck,
   Target,
   Zap,
   ArrowRight,
-  ClipboardCheck
+  ClipboardCheck,
+  Dna,
+  Thermometer,
+  Box,
+  Scaling
 } from "lucide-react"
 import { aiPrintOptimizationRecommendations, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
@@ -72,7 +74,7 @@ export default function PredictPage() {
     <div className="flex h-screen overflow-hidden bg-[#020203]">
       <div className="fixed inset-0 noise-bg z-50 pointer-events-none" />
       <Sidebar />
-      <main className="flex-1 overflow-y-auto p-6 md:p-10 relative">
+      <main className="flex-1 overflow-y-auto p-6 md:p-10 relative subtle-scroll">
         <div className="absolute top-0 left-1/4 w-[1000px] h-[600px] bg-primary/5 blur-[180px] pointer-events-none -z-10" />
         
         <div className="max-w-7xl mx-auto space-y-12">
@@ -96,7 +98,6 @@ export default function PredictPage() {
           </header>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-12 items-start">
-            {/* Form Section */}
             <motion.div 
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -177,8 +178,7 @@ export default function PredictPage() {
               </form>
             </motion.div>
 
-            {/* Results Section */}
-            <div className="min-h-[600px]">
+            <div className="min-h-[600px] space-y-8">
               <AnimatePresence mode="wait">
                 {!prediction && !loading && (
                   <motion.div 
@@ -234,17 +234,14 @@ export default function PredictPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-5">
+                      <div className="grid grid-cols-2 gap-5 mb-10">
                         {[
                           { label: 'Target Temp', val: prediction.recommendedSettings.nozzleTemperature, unit: '°C', icon: Zap },
                           { label: 'Bed Offset', val: prediction.recommendedSettings.bedTemperature, unit: '°C', icon: Activity },
                           { label: 'Flow Vel.', val: prediction.recommendedSettings.printSpeed, unit: 'mm/s', icon: Target },
                           { label: 'Retraction', val: prediction.recommendedSettings.retractionDistance, unit: 'mm', icon: Settings2 }
                         ].map((item, idx) => (
-                          <motion.div 
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 * idx }}
+                          <div 
                             key={item.label} 
                             className="bg-white/[0.02] rounded-[1.5rem] p-6 border border-white/[0.05] group hover:bg-white/[0.04] transition-all"
                           >
@@ -255,11 +252,56 @@ export default function PredictPage() {
                             <p className="text-3xl font-headline font-black text-white tracking-tighter group-hover:text-primary transition-colors">
                               {item.val}<span className="text-[14px] text-muted-foreground ml-1.5 font-bold">{item.unit}</span>
                             </p>
-                          </motion.div>
+                          </div>
                         ))}
                       </div>
 
-                      <div className="mt-10 pt-10 border-t border-white/5 flex items-center justify-between">
+                      <div className="space-y-6 bg-white/[0.02] border border-white/5 rounded-3xl p-8 mb-8">
+                        <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-4">Risk Breakdown</h4>
+                        <div className="grid grid-cols-3 gap-6">
+                          {[
+                            { label: 'Thermal', val: prediction.analysis.riskFactors?.thermal || 0, icon: Thermometer, color: 'text-orange-400' },
+                            { label: 'Mechanical', val: prediction.analysis.riskFactors?.mechanical || 0, icon: Scaling, color: 'text-blue-400' },
+                            { label: 'Structural', val: prediction.analysis.riskFactors?.structural || 0, icon: Box, color: 'text-emerald-400' }
+                          ].map((factor) => (
+                            <div key={factor.label} className="space-y-2">
+                              <div className="flex items-center justify-between text-[10px] font-bold">
+                                <span className="text-muted-foreground">{factor.label}</span>
+                                <span className={factor.color}>{factor.val}%</span>
+                              </div>
+                              <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                                <motion.div 
+                                  initial={{ width: 0 }}
+                                  animate={{ width: `${factor.val}%` }}
+                                  className={cn("h-full", factor.label === 'Thermal' ? 'bg-orange-500' : factor.label === 'Mechanical' ? 'bg-blue-500' : 'bg-emerald-500')}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-4 mb-8">
+                        <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Inference Weights</h4>
+                        <div className="space-y-3">
+                          {Object.entries(prediction.analysis.featureImportance).map(([feature, weight], i) => (
+                            <div key={feature} className="flex items-center gap-4">
+                              <span className="text-[11px] font-medium text-slate-400 w-32 truncate">{feature}</span>
+                              <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                                <motion.div 
+                                  initial={{ width: 0 }}
+                                  animate={{ width: `${weight * 100}%` }}
+                                  transition={{ delay: 0.1 * i }}
+                                  className="h-full bg-primary/60"
+                                />
+                              </div>
+                              <span className="text-[10px] font-black text-white/40 w-8">{(weight * 100).toFixed(0)}%</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="pt-10 border-t border-white/5 flex items-center justify-between">
                         <div className="space-y-1.5">
                           <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Classification</p>
                           <p className="text-[14px] font-black text-white">{prediction.analysis.failureClassification}</p>

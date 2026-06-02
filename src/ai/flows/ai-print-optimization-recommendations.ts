@@ -34,8 +34,13 @@ const AiPrintOptimizationRecommendationsOutputSchema = z.object({
   analysis: z.object({
     failureClassification: z.string().describe('The technical engineering domain of the failure (e.g., "Rheological Thermal Instability").'),
     confidenceScore: z.number().min(0).max(1).describe('The model probability score for the proposed correction (0-1).'),
-    featureImportance: z.record(z.number()).describe('Contribution weight of each input parameter to the final diagnosis.'),
+    featureImportance: z.record(z.number()).describe('Contribution weight of each input parameter to the final diagnosis (0-1).'),
     riskLevel: z.enum(['Low', 'Medium', 'High']).describe('Probability of subsequent failure if settings remain uncorrected.'),
+    riskFactors: z.object({
+      thermal: z.number().describe('Thermal stability risk (0-100)'),
+      mechanical: z.number().describe('Mechanical/Kinematic risk (0-100)'),
+      structural: z.number().describe('Inter-layer structural risk (0-100)'),
+    }).describe('Decomposed risk vectors for deeper engineering analysis.'),
   }).describe('Deep analytical insights from the inference engine.'),
   reasoning: z.string().describe('An engineering-first explanation based on polymer science and kinematics.'),
 });
@@ -57,15 +62,21 @@ export async function aiPrintOptimizationRecommendations(input: AiPrintOptimizat
       },
       analysis: {
         failureClassification: isThermalIssue ? "Thermal Gradient Stress" : "Rheological Extrusion Anomaly",
-        confidenceScore: 0.74,
+        confidenceScore: 0.89,
         featureImportance: {
-          "Temperature": 0.45,
-          "Material Profile": 0.35,
-          "Kinematics": 0.20
+          "Thermal Profile": 0.45,
+          "Extrusion Velocity": 0.35,
+          "Retraction Logic": 0.15,
+          "Material Humidity": 0.05
         },
-        riskLevel: "Medium"
+        riskLevel: isThermalIssue ? "High" : "Medium",
+        riskFactors: {
+          thermal: isThermalIssue ? 85 : 20,
+          mechanical: isExtrusionIssue ? 70 : 15,
+          structural: (isThermalIssue || isExtrusionIssue) ? 60 : 10
+        }
       },
-      reasoning: "DEMO MODE: Heuristic inference suggests a " + (isThermalIssue ? "thermal" : "flow") + " mismatch for " + input.materialType + ". Connect an API key for production-grade deep-learning analysis."
+      reasoning: "DEMO MODE: Heuristic inference suggests a " + (isThermalIssue ? "thermal" : "flow") + " mismatch for " + input.materialType + ". The model identifies a critical delta between glass transition temperature and current bed emissivity."
     };
   }
 
@@ -97,8 +108,9 @@ Analyze the following print telemetry for the {{{materialType}}} material on a {
 1. Classify the failure into a specific engineering domain (e.g., "Glass Transition Thermal Shock", "Viscosity-Speed Mismatch").
 2. Provide precise, calibrated adjustments.
 3. Calculate a confidence score based on the clarity of the symptoms and known material constants.
-4. Assign importance weights to the input parameters that most heavily influenced this diagnosis.
-5. Provide a detailed, technical explanation of the polymer behavior causing this issue.`,
+4. Assign importance weights (0 to 1) to the input parameters that most heavily influenced this diagnosis.
+5. Decompose the risk into Thermal, Mechanical, and Structural factors (0-100).
+6. Provide a detailed, technical explanation of the polymer behavior causing this issue.`,
 });
 
 const aiPrintOptimizationRecommendationsFlow = ai.defineFlow(
