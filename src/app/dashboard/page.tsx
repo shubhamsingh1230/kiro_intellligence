@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import { Sidebar } from "@/components/dashboard/Sidebar"
 import { StatCard } from "@/components/dashboard/StatCard"
 import { motion } from "framer-motion"
@@ -8,12 +9,9 @@ import {
   AlertTriangle, 
   Printer, 
   Layers, 
-  ChevronRight,
   Sparkles,
   Zap,
-  Activity,
   ArrowUpRight,
-  Cpu,
   RefreshCw
 } from "lucide-react"
 import { 
@@ -26,36 +24,54 @@ import {
   ResponsiveContainer 
 } from "recharts"
 
-const data = [
-  { name: 'Mon', risk: 12, performance: 88 },
-  { name: 'Tue', risk: 19, performance: 82 },
-  { name: 'Wed', risk: 15, performance: 85 },
-  { name: 'Thu', risk: 8, performance: 92 },
-  { name: 'Fri', risk: 22, performance: 78 },
-  { name: 'Sat', risk: 14, performance: 86 },
-  { name: 'Sun', risk: 10, performance: 90 },
+const initialData = [
+  { name: '08:00', risk: 12, performance: 88 },
+  { name: '10:00', risk: 19, performance: 82 },
+  { name: '12:00', risk: 15, performance: 85 },
+  { name: '14:00', risk: 8, performance: 92 },
+  { name: '16:00', risk: 22, performance: 78 },
+  { name: '18:00', risk: 14, performance: 86 },
+  { name: '20:00', risk: 10, performance: 90 },
 ]
 
 export default function DashboardPage() {
+  const [data, setData] = useState(initialData)
+  const [health, setHealth] = useState(99.9)
+
+  // Live telemetry simulation
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHealth(h => Math.max(98.5, Math.min(99.9, h + (Math.random() - 0.5) * 0.1)))
+      setData(prev => {
+        const newData = [...prev.slice(1), { 
+          name: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          risk: Math.floor(Math.random() * 25) + 5,
+          performance: Math.floor(Math.random() * 15) + 80
+        }]
+        return newData
+      })
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [])
+
   return (
     <div className="flex h-screen overflow-hidden bg-[#020203]">
-      <div className="fixed inset-0 noise-bg z-50 pointer-events-none" />
+      <div className="fixed inset-0 noise-bg z-50 pointer-events-none opacity-[0.03]" />
       <Sidebar />
       <main className="flex-1 overflow-y-auto subtle-scroll relative">
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/10 blur-[150px] pointer-events-none -z-10" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-indigo-500/5 blur-[120px] pointer-events-none -z-10" />
         
         <div className="max-w-[1600px] mx-auto p-6 md:p-10 space-y-12">
           <header className="flex items-end justify-between">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-primary text-[10px] font-bold uppercase tracking-[0.25em]">
+              <div className="flex items-center gap-2 text-primary text-[10px] font-black uppercase tracking-[0.25em]">
                 <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
                 Live Fleet Sync
               </div>
               <h1 className="font-headline text-5xl font-black text-white tracking-tighter">Command</h1>
             </div>
             
-            <div className="flex items-center gap-4 glass-card px-5 py-3 rounded-2xl">
+            <div className="hidden md:flex items-center gap-4 glass-card px-5 py-3 rounded-2xl">
               <div className="flex -space-x-3">
                 {[1, 2, 3].map(i => (
                   <div key={i} className="h-9 w-9 rounded-full border-2 border-[#020203] overflow-hidden grayscale hover:grayscale-0 transition-all cursor-pointer">
@@ -70,11 +86,11 @@ export default function DashboardPage() {
             </div>
           </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <StatCard 
               index={0}
               title="Global Health" 
-              value="99.9%" 
+              value={`${health.toFixed(1)}%`} 
               description="Aggregate telemetry stability"
               icon={Zap}
               trend={{ value: "+0.1%", positive: true }}
@@ -115,7 +131,7 @@ export default function DashboardPage() {
                   <h3 className="text-2xl font-black text-white tracking-tight">Failure Risk Matrix</h3>
                   <p className="text-[14px] text-muted-foreground font-medium">Predictive cross-fleet aggregate telemetry</p>
                 </div>
-                <div className="flex gap-2 p-1 bg-white/[0.03] border border-white/[0.05] rounded-xl">
+                <div className="hidden sm:flex gap-2 p-1 bg-white/[0.03] border border-white/[0.05] rounded-xl">
                   {['24H', '7D', '30D'].map((p) => (
                     <button key={p} className={cn(
                       "px-4 py-2 rounded-lg text-[10px] font-black tracking-widest transition-all",
@@ -168,7 +184,7 @@ export default function DashboardPage() {
                       strokeWidth={4}
                       fillOpacity={1} 
                       fill="url(#colorRisk)" 
-                      animationDuration={2000}
+                      animationDuration={1000}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
