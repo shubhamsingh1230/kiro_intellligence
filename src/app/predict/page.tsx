@@ -38,6 +38,14 @@ export default function PredictPage() {
     failurePatterns: ["warping"]
   })
 
+  const handleNumericChange = (field: string, value: string) => {
+    const parsed = value === "" ? 0 : parseInt(value);
+    setFormData(prev => ({
+      ...prev,
+      [field]: isNaN(parsed) ? 0 : parsed
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -127,8 +135,8 @@ export default function PredictPage() {
                     <input 
                       type="number"
                       className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 text-white transition-all font-medium"
-                      value={formData.currentTemperature}
-                      onChange={(e) => setFormData({...formData, currentTemperature: parseInt(e.target.value)})}
+                      value={formData.currentTemperature || ""}
+                      onChange={(e) => handleNumericChange("currentTemperature", e.target.value)}
                     />
                   </div>
                   <div className="space-y-4">
@@ -136,8 +144,8 @@ export default function PredictPage() {
                     <input 
                       type="number"
                       className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 text-white transition-all font-medium"
-                      value={formData.currentSpeed}
-                      onChange={(e) => setFormData({...formData, currentSpeed: parseInt(e.target.value)})}
+                      value={formData.currentSpeed || ""}
+                      onChange={(e) => handleNumericChange("currentSpeed", e.target.value)}
                     />
                   </div>
                 </div>
