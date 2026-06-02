@@ -12,7 +12,7 @@ import {
   Box,
   LogOut,
   Plus,
-  ChevronRight
+  Search
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -37,12 +37,29 @@ export function Sidebar() {
         </Link>
       </div>
 
+      <div className="px-4 mb-4">
+        <button 
+          onClick={() => {
+            const e = new KeyboardEvent("keydown", {
+              key: "k",
+              metaKey: true,
+              bubbles: true
+            })
+            document.dispatchEvent(e)
+          }}
+          className="flex w-full items-center gap-3 rounded-xl bg-white/[0.03] border border-white/5 px-4 py-2.5 text-[11px] font-bold text-muted-foreground hover:bg-white/5 transition-all group"
+        >
+          <Search className="h-3.5 w-3.5" />
+          Quick Search...
+          <span className="ml-auto text-[9px] font-mono opacity-50">⌘K</span>
+        </button>
+      </div>
+
       <div className="px-4 mb-8">
         <Link href="/predict">
           <button className="flex w-full items-center gap-3 rounded-xl bg-white/[0.05] border border-white/[0.1] px-4 py-3 text-[12px] font-bold text-white hover:bg-white/[0.08] transition-all group">
             <Plus className="h-4 w-4 text-primary" />
             New Analysis
-            <span className="ml-auto text-[10px] text-muted-foreground font-mono opacity-50">⌘N</span>
           </button>
         </Link>
       </div>
@@ -97,14 +114,21 @@ export function Sidebar() {
           </div>
         </div>
         
-        <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[12px] font-medium text-muted-foreground hover:text-white transition-all">
-          <Settings className="h-4 w-4" />
-          Settings
-        </button>
-        <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[12px] font-medium text-muted-foreground hover:text-rose-400 transition-all">
-          <LogOut className="h-4 w-4" />
-          Sign Out
-        </button>
+        <Link href="/settings">
+          <button className={cn(
+            "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[12px] font-medium transition-all",
+            pathname === '/settings' ? "text-white bg-white/[0.03]" : "text-muted-foreground hover:text-white"
+          )}>
+            <Settings className="h-4 w-4" />
+            Settings
+          </button>
+        </Link>
+        <Link href="/">
+          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[12px] font-medium text-muted-foreground hover:text-rose-400 transition-all">
+            <LogOut className="h-4 w-4" />
+            Sign Out
+          </button>
+        </Link>
       </div>
     </div>
   )

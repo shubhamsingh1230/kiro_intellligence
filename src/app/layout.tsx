@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
+import { CommandMenu } from "@/components/dashboard/CommandMenu";
 
 export const metadata: Metadata = {
   title: 'KIRO | Precision Engineering Intelligence',
@@ -21,6 +22,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased min-h-screen selection:bg-primary/30 bg-[#020203]">
         {children}
+        <CommandMenu />
         <Toaster />
       </body>
     </html>
