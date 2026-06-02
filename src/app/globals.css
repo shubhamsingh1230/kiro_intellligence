@@ -1,37 +1,38 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    --background: 240 10% 2%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 4.9%;
+    --card: 240 10% 4%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 4.9%;
+    --popover: 240 10% 4%;
     --popover-foreground: 0 0% 98%;
     --primary: 262 83% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 10% 12%;
+    --secondary: 240 10% 10%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 10% 12%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 240 10% 10%;
+    --muted-foreground: 240 5% 60%;
     --accent: 262 83% 58%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 10% 15%;
-    --input: 240 10% 15%;
+    --border: 240 10% 12%;
+    --input: 240 10% 12%;
     --ring: 262 83% 58%;
-    --radius: 0.75rem;
+    --radius: 0.8rem;
 
-    --sidebar-background: 240 10% 3.9%;
-    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-background: 240 10% 2%;
+    --sidebar-foreground: 240 4.8% 90%;
     --sidebar-primary: 262 83% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent: 240 3.7% 12%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 10% 15%;
+    --sidebar-border: 240 10% 12%;
     --sidebar-ring: 262 83% 58%;
   }
 }
@@ -41,28 +42,52 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground selection:bg-primary/30;
+    @apply bg-background text-foreground selection:bg-primary/30 antialiased;
     background-image: 
-      radial-gradient(at 0% 0%, hsla(262, 83%, 58%, 0.05) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, hsla(262, 83%, 58%, 0.05) 0px, transparent 50%);
+      radial-gradient(at 0% 0%, hsla(262, 83%, 58%, 0.08) 0px, transparent 40%),
+      radial-gradient(at 100% 0%, hsla(220, 83%, 58%, 0.05) 0px, transparent 40%),
+      radial-gradient(at 50% 100%, hsla(262, 83%, 58%, 0.03) 0px, transparent 40%);
     background-attachment: fixed;
   }
 }
 
 .glass-card {
-  @apply bg-card/40 backdrop-blur-xl border border-white/5 shadow-2xl;
+  @apply bg-white/[0.02] backdrop-blur-2xl border border-white/[0.05] shadow-[0_8px_32px_0_rgba(0,0,0,0.3)];
 }
 
 .glass-panel {
-  @apply bg-background/60 backdrop-blur-md border-b border-white/5;
+  @apply bg-background/40 backdrop-blur-xl border-b border-white/[0.05];
 }
 
-.bento-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
+.premium-border {
+  @apply relative before:absolute before:inset-0 before:rounded-[inherit] before:padding-[1px] before:bg-gradient-to-b before:from-white/10 before:to-transparent before:-z-10;
 }
 
 .violet-glow {
-  box-shadow: 0 0 20px -5px hsla(262, 83%, 58%, 0.4);
+  box-shadow: 0 0 40px -10px hsla(262, 83%, 58%, 0.5);
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-b from-white via-white/90 to-white/40;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
 }

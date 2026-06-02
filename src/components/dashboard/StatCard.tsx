@@ -1,4 +1,8 @@
+
+"use client"
+
 import { LucideIcon } from "lucide-react"
+import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 interface StatCardProps {
@@ -11,29 +15,52 @@ interface StatCardProps {
     positive: boolean
   }
   className?: string
+  index?: number
 }
 
-export function StatCard({ title, value, description, icon: Icon, trend, className }: StatCardProps) {
+export function StatCard({ title, value, description, icon: Icon, trend, className, index = 0 }: StatCardProps) {
   return (
-    <div className={cn("glass-card rounded-xl p-6 relative overflow-hidden group", className)}>
-      <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-        <Icon className="h-16 w-16" />
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.1 }}
+      className={cn(
+        "glass-card rounded-3xl p-6 relative overflow-hidden group hover:border-white/10 transition-all cursor-default",
+        className
+      )}
+    >
+      <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity -rotate-12 translate-x-4">
+        <Icon className="h-24 w-24" />
       </div>
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        <div className="flex items-baseline gap-2">
-          <h3 className="font-headline text-3xl font-bold text-white tracking-tight">{value}</h3>
+      
+      <div className="flex flex-col gap-2 relative z-10">
+        <div className="flex items-center gap-2 mb-2">
+          <div className="p-2 rounded-lg bg-white/[0.03] border border-white/5">
+            <Icon className="h-4 w-4 text-primary" />
+          </div>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{title}</p>
+        </div>
+
+        <div className="flex items-baseline gap-3">
+          <h3 className="font-headline text-3xl font-black text-white tracking-tighter">{value}</h3>
           {trend && (
             <span className={cn(
-              "text-xs font-semibold px-2 py-0.5 rounded-full",
-              trend.positive ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
+              "text-[10px] font-bold px-2 py-0.5 rounded-full border",
+              trend.positive 
+                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" 
+                : "bg-rose-500/10 text-rose-400 border-rose-500/20"
             )}>
               {trend.value}
             </span>
           )}
         </div>
-        {description && <p className="text-xs text-muted-foreground mt-2">{description}</p>}
+        
+        {description && (
+          <p className="text-[11px] text-muted-foreground font-medium leading-tight max-w-[180px]">
+            {description}
+          </p>
+        )}
       </div>
-    </div>
+    </motion.div>
   )
 }
