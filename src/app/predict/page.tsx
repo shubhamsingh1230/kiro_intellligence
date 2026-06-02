@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -14,13 +15,12 @@ import {
   Zap,
   ArrowRight,
   ClipboardCheck,
-  Dna,
   Thermometer,
   Box,
   Scaling,
   Wrench,
   CheckCircle2,
-  AlertCircle
+  Globe
 } from "lucide-react"
 import { aiPrintOptimizationRecommendations, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
@@ -81,7 +81,7 @@ export default function PredictPage() {
         <div className="absolute top-0 left-1/4 w-[1000px] h-[600px] bg-primary/5 blur-[180px] pointer-events-none -z-10" />
         
         <div className="max-w-7xl mx-auto space-y-12">
-          <header className="flex items-center justify-between">
+          <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex flex-col gap-3">
               <motion.div 
                 initial={{ opacity: 0, y: -10 }}
@@ -101,18 +101,32 @@ export default function PredictPage() {
               </motion.h1>
             </div>
 
-            <div className="flex flex-col items-end gap-2">
+            <div className="flex flex-col items-end gap-3">
                <div className={cn(
-                  "flex items-center gap-2.5 px-4 py-2 rounded-full border text-[10px] font-black uppercase tracking-widest",
-                  prediction?.isLiveAi ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500" : "bg-amber-500/10 border-amber-500/20 text-amber-500"
+                  "flex items-center gap-3 px-6 py-2.5 rounded-2xl border text-[10px] font-black uppercase tracking-widest transition-all duration-500",
+                  prediction?.isLiveAi ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.1)]" : "bg-white/[0.03] border-white/10 text-muted-foreground"
                )}>
-                  <div className={cn("h-1.5 w-1.5 rounded-full", prediction?.isLiveAi ? "bg-emerald-500" : "bg-amber-500 animate-pulse")} />
-                  {prediction?.isLiveAi ? "Live AI Active" : "Demo Heuristics"}
+                  <div className="flex items-center gap-2">
+                    {prediction?.isLiveAi ? (
+                      <Globe className="h-3 w-3 text-emerald-500 animate-pulse" />
+                    ) : (
+                      <Activity className="h-3 w-3 text-muted-foreground" />
+                    )}
+                    <span>{prediction?.isLiveAi ? "Live Intelligence Active" : "Heuristic Logic (Demo)"}</span>
+                  </div>
+                  <div className="w-px h-3 bg-white/10" />
+                  <span className="text-[9px] opacity-60">
+                    {prediction?.isLiveAi ? "Gemini 2.5 Flash" : "Standby"}
+                  </span>
                </div>
                {!prediction?.isLiveAi && (
-                 <p className="text-[9px] text-muted-foreground font-medium max-w-[160px] text-right">
-                   Connect a Gemini API Key in .env for dynamic reasoning.
-                 </p>
+                 <motion.p 
+                   initial={{ opacity: 0 }}
+                   animate={{ opacity: 1 }}
+                   className="text-[9px] text-muted-foreground font-medium max-w-[220px] text-right leading-tight"
+                 >
+                   Provide a <span className="text-primary">Gemini API Key</span> in .env to unlock deep polymer reasoning.
+                 </motion.p>
                )}
             </div>
           </header>
@@ -260,7 +274,7 @@ export default function PredictPage() {
                           { label: 'Bed Offset', val: prediction.recommendedSettings.bedTemperature, unit: '°C', icon: Activity },
                           { label: 'Flow Vel.', val: prediction.recommendedSettings.printSpeed, unit: 'mm/s', icon: Target },
                           { label: 'Retraction', val: prediction.recommendedSettings.retractionDistance, unit: 'mm', icon: Settings2 }
-                        ].map((item, idx) => (
+                        ].map((item) => (
                           <div 
                             key={item.label} 
                             className="bg-white/[0.02] rounded-[1.5rem] p-6 border border-white/[0.05] group hover:bg-white/[0.04] transition-all"
@@ -276,7 +290,6 @@ export default function PredictPage() {
                         ))}
                       </div>
 
-                      {/* Physical Suggested Fixtures Section */}
                       <div className="bg-primary/5 border border-primary/20 rounded-3xl p-8 mb-8 space-y-6">
                         <div className="flex items-center gap-3">
                           <Wrench className="h-4 w-4 text-primary" />
