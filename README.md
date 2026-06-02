@@ -9,6 +9,7 @@ KIRO is a premium, enterprise-grade 3D printing failure prediction and fleet opt
 - **Predictive Analytics:** Failure classification and confidence-calibrated adjustments.
 - **Premium UI:** Handcrafted glassmorphism design inspired by Linear and Stripe.
 - **Framer Motion:** Fluid transitions and micro-interactions for a professional SaaS feel.
+- **Command Palette:** Power-user navigation via `⌘K` or `Ctrl+K`.
 
 ## 🛠 Tech Stack
 
@@ -16,41 +17,36 @@ KIRO is a premium, enterprise-grade 3D printing failure prediction and fleet opt
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS + Shadcn UI
 - **AI/ML:** [Google Genkit](https://github.com/firebase/genkit) (Gemini 2.5 Flash)
-- **Database:** Firebase Firestore (Configured for history & analytics)
+- **Database:** Firebase Firestore
 - **Auth:** Firebase Authentication
-- **Animations:** Framer Motion
-- **Charts:** Recharts
 
-## 🚀 Getting Started
+## 🚀 Deployment Guide (Free Tier)
 
-### 1. Prerequisites
-- Node.js 20+
-- A Google Gemini API Key
+To publish this project for free using **Firebase App Hosting**:
 
-### 2. Installation
+### 1. Push to GitHub
+Ensure your code is committed and pushed to a GitHub repository.
 ```bash
-npm install
+git add .
+git commit -m "Ready for deployment"
+git push origin main
 ```
 
-### 3. Environment Setup
-Create a `.env` file in the root and add your keys:
-```env
-GOOGLE_GENAI_API_KEY=your_gemini_api_key_here
-# Firebase configuration (if using production services)
-```
+### 2. Connect to Firebase
+1. Go to the [Firebase Console](https://console.firebase.google.com/).
+2. Select your project.
+3. In the sidebar, click **Build** > **App Hosting**.
+4. Click **Get Started** and connect your GitHub account.
+5. Select your repository and the `main` branch.
 
-### 4. Development
-```bash
-npm run dev
-```
-Open [http://localhost:9002](http://localhost:9002) to see the result.
+### 3. Configure Environment Variables
+1. During the setup (or after in the App Hosting settings), you need to add your API Key.
+2. In the Firebase Console, go to **App Hosting** > **Settings** > **Environment Variables**.
+3. Add `GOOGLE_GENAI_API_KEY` with your Gemini API key.
+4. For security, Firebase will prompt you to create a "Secret" for this key.
 
-## 📁 Project Structure
-
-- `src/app`: Next.js App Router pages and layouts.
-- `src/ai`: Genkit flows and AI prompt definitions.
-- `src/components`: Reusable Shadcn and premium UI components.
-- `src/firebase`: Firebase client initialization and custom hooks.
+### 4. Rollout
+Firebase will automatically build and deploy your app. Once finished, you will receive a public `.web.app` or `.firebaseapp.com` URL.
 
 ## 📄 License
 
