@@ -36,7 +36,35 @@ const AiPrintOptimizationRecommendationsOutputSchema = z.object({
 export type AiPrintOptimizationRecommendationsOutput = z.infer<typeof AiPrintOptimizationRecommendationsOutputSchema>;
 
 export async function aiPrintOptimizationRecommendations(input: AiPrintOptimizationRecommendationsInput): Promise<AiPrintOptimizationRecommendationsOutput> {
-  return aiPrintOptimizationRecommendationsFlow(input);
+  // Graceful fallback for Demo Mode if no API key is present
+  if (!process.env.GOOGLE_GENAI_API_KEY && !process.env.GEMINI_API_KEY) {
+    return {
+      recommendedSettings: {
+        nozzleTemperature: input.currentTemperature + 5,
+        bedTemperature: input.currentBedTemperature + 10,
+        printSpeed: Math.max(input.currentSpeed - 20, 30),
+        retractionDistance: input.currentRetractionDistance + 0.2,
+        retractionSpeed: input.currentRetractionSpeed + 5,
+      },
+      reasoning: "DEMO MODE: No Gemini API Key detected. These values are heuristic estimates based on common failure patterns for " + input.materialType + ". Connect an API key to enable production-grade XGBoost/LLM analysis."
+    };
+  }
+
+  try {
+    return await aiPrintOptimizationRecommendationsFlow(input);
+  } catch (error) {
+    console.error("AI Flow failed, falling back to heuristics:", error);
+    return {
+      recommendedSettings: {
+        nozzleTemperature: input.currentTemperature,
+        bedTemperature: input.currentBedTemperature,
+        printSpeed: input.currentSpeed,
+        retractionDistance: input.currentRetractionDistance,
+        retractionSpeed: input.currentRetractionSpeed,
+      },
+      reasoning: "The AI inference engine is temporarily unavailable. Displaying current settings as baseline."
+    };
+  }
 }
 
 const prompt = ai.definePrompt({

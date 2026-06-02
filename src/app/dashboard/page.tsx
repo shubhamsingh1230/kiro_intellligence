@@ -2,6 +2,7 @@
 
 import { Sidebar } from "@/components/dashboard/Sidebar"
 import { StatCard } from "@/components/dashboard/StatCard"
+import { cn } from "@/lib/utils"
 import { 
   Zap, 
   AlertTriangle, 
