@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -11,7 +10,9 @@ import {
   Activity,
   Loader2,
   ChevronRight,
-  Info
+  Info,
+  ShieldCheck,
+  Target
 } from "lucide-react"
 import { aiPrintOptimizationRecommendations, type AiPrintOptimizationRecommendationsOutput } from "@/ai/flows/ai-print-optimization-recommendations"
 import { useToast } from "@/hooks/use-toast"
@@ -111,6 +112,7 @@ export default function PredictPage() {
                       <option value="PETG">PETG</option>
                       <option value="ABS">ABS</option>
                       <option value="ASA">ASA</option>
+                      <option value="TPU">TPU</option>
                     </select>
                   </div>
                 </div>
@@ -172,7 +174,7 @@ export default function PredictPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="h-full flex flex-col items-center justify-center text-center p-12 glass-card rounded-[2.5rem] border-dashed"
+                    className="h-full flex flex-col items-center justify-center text-center p-12 glass-card rounded-[2.5rem] border-dashed border-white/5"
                   >
                     <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-center mb-6">
                       <BrainCircuit className="h-8 w-8 text-muted-foreground" />
@@ -188,7 +190,7 @@ export default function PredictPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="h-full flex flex-col items-center justify-center text-center p-12 glass-card rounded-[2.5rem] border-dashed"
+                    className="h-full flex flex-col items-center justify-center text-center p-12 glass-card rounded-[2.5rem] border-dashed border-white/5"
                   >
                     <div className="relative mb-8">
                       <Loader2 className="h-16 w-16 text-primary animate-spin" />
@@ -204,21 +206,27 @@ export default function PredictPage() {
                     key="results"
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="space-y-8"
+                    className="space-y-6"
                   >
                     <div className="glass-card rounded-[2.5rem] p-8 border-primary/20 relative overflow-hidden">
                       <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl rounded-full" />
                       
-                      <div className="flex items-center gap-2 text-primary mb-8">
-                        <Settings2 className="h-4 w-4" />
-                        <h3 className="font-bold uppercase tracking-[0.2em] text-[10px]">Correction Matrix</h3>
+                      <div className="flex items-center justify-between mb-8">
+                        <div className="flex items-center gap-2 text-primary">
+                          <Target className="h-4 w-4" />
+                          <h3 className="font-bold uppercase tracking-[0.2em] text-[10px]">Correction Matrix</h3>
+                        </div>
+                        <div className="flex items-center gap-2 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                          <ShieldCheck className="h-3 w-3 text-emerald-500" />
+                          <span className="text-[10px] font-bold text-emerald-500">{(prediction.analysis.confidenceScore * 100).toFixed(1)}% Confidence</span>
+                        </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-6">
+                      <div className="grid grid-cols-2 gap-4">
                         {[
                           { label: 'Target Temp', val: prediction.recommendedSettings.nozzleTemperature, unit: '°C' },
                           { label: 'Bed Offset', val: prediction.recommendedSettings.bedTemperature, unit: '°C' },
-                          { label: 'Flow Adjust', val: prediction.recommendedSettings.printSpeed, unit: 'mm/s' },
+                          { label: 'Flow Velocity', val: prediction.recommendedSettings.printSpeed, unit: 'mm/s' },
                           { label: 'Retraction', val: prediction.recommendedSettings.retractionDistance, unit: 'mm' }
                         ].map((item, idx) => (
                           <motion.div 
@@ -229,11 +237,27 @@ export default function PredictPage() {
                             className="bg-white/[0.03] rounded-2xl p-5 border border-white/[0.05] group hover:bg-white/[0.06] transition-all"
                           >
                             <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-2">{item.label}</p>
-                            <p className="text-3xl font-headline font-black text-white tracking-tighter group-hover:text-primary transition-colors">
+                            <p className="text-2xl font-headline font-black text-white tracking-tighter group-hover:text-primary transition-colors">
                               {item.val}<span className="text-sm text-muted-foreground ml-1">{item.unit}</span>
                             </p>
                           </motion.div>
                         ))}
+                      </div>
+
+                      <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-between">
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1">Classification</p>
+                          <p className="text-sm font-bold text-white">{prediction.analysis.failureClassification}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1">Risk Vector</p>
+                          <span className={cn(
+                            "text-[10px] font-black uppercase px-2 py-0.5 rounded",
+                            prediction.analysis.riskLevel === 'High' ? "bg-rose-500/20 text-rose-500" : "bg-sky-500/20 text-sky-500"
+                          )}>
+                            {prediction.analysis.riskLevel}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
